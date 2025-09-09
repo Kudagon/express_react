@@ -1,0 +1,13 @@
+node_modules
+**/build
+build/
+.env
+**/*/tests/
+**/*/__tests__/
+tests/
+# Test coverage
+/coverage/
+/.nyc_output/
+
+# Vitest
+/.vitest/

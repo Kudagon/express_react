@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title || 'My React App' %></title>
+  <!-- Vite HMR Client -->
+  <%- viteClient() %>
+</head>
+<body>
+  <div id="root"></div>
+  <!-- Main React entry point -->
+  <%- vite(['main.jsx']) %>
+</body>
+</html>
