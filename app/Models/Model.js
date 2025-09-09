@@ -1,8 +1,7 @@
 // app/Models/Model.js
 import { Model as SequelizeModel } from 'sequelize';
-import { Injectable } from '../Decorators/index.js';
 
-@Injectable()
+
 export class Model extends SequelizeModel {
   static init(attributes, options = {}) {
     super.init(attributes, {

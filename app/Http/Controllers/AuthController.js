@@ -1,34 +1,40 @@
 // app/Http/Controllers/AuthController.js
-import { Controller, Post, Body, Res } from '../../Decorators/index.js';
-import { Injectable, Inject } from '../../Decorators/index.js';
+import Controller from "./Controller.js";
 
-@Injectable()
-@Controller('/auth')
-export class AuthController {
-  constructor(@Inject('AuthService') authService) {
+export default class AuthController extends Controller {
+  static configureRoutes() {
+    return this.prefix("/auth")
+      .get("/test", "test")
+      .post("/register", "register")
+      .post("/login", "login");
+  }
+
+  constructor(authService) {
+    super();
     this.authService = authService;
   }
 
-  @Post('/register')
-  async register(@Body() userData, @Res() res) {
+  async test(req, res) {
+    return this.success(res, { h: 1 }, 200);
+  }
+
+  async register(req, res) {
     try {
+      const userData = req.body;
       const token = await this.authService.register(userData);
-      return res.json({ token });
+      return this.success(res, { token }, 201);
     } catch (error) {
-      return res.status(400).json({ error: error.message });
+      return this.error(res, error.message, 400);
     }
   }
 
-  @Post('/login')
-  async login(@Body() body, @Res() res) {
+  async login(req, res) {
     try {
-      const { email, password } = body;
+      const { email, password } = req.body;
       const token = await this.authService.login(email, password);
-      return res.json({ token });
+      return this.success(res, { token });
     } catch (error) {
-      return res.status(401).json({ error: error.message });
+      return this.error(res, error.message, 401);
     }
   }
 }
-
-export default AuthController;

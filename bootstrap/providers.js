@@ -26,7 +26,6 @@ export default async function registerProviders(app) {
       const provider = container.instantiate(ProviderClass);
       providers.push(provider);
     } catch (err) {
-      console.log(err)
       throw new ProviderException(
         `Failed to load provider "${file}": ${err.message}`
       );

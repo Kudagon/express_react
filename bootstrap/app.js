@@ -120,7 +120,8 @@ app.set("views", "./resources/views");
 // ------------------------------
 // 4. Routes
 // ------------------------------
-registerRoutes(app);
+await registerRoutes(app);
+
 
 // ------------------------------
 // 5. Exception Handling

@@ -1,10 +1,8 @@
 // app/Models/User.js
 import { DataTypes } from 'sequelize';
 import { Model } from './Model.js';
-import { Injectable, Inject } from '../Decorators/index.js';
 
-@Injectable()
-export class User extends Model {
+export default class User extends Model {
   static associate(models) {
     // Define associations here
   }
@@ -48,5 +46,3 @@ export class User extends Model {
     });
   }
 }
-
-export default User;

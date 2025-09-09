@@ -1,13 +1,9 @@
 // app/Services/AuthService.js
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
-import { Injectable, Inject } from "../Decorators/index.js";
 
-@Injectable()
 export class AuthService {
-  @Inject("UserModel")
-  userModel;
-  constructor() {
+  constructor(userModel) {
     this.userModel = userModel;
     this.jwtSecret = process.env.JWT_SECRET || "fallback-secret";
   }
@@ -55,4 +51,5 @@ export class AuthService {
   }
 }
 
+Reflect.defineMetadata('custom:paramtypes', ['UserModel'], AuthService);
 export default AuthService;

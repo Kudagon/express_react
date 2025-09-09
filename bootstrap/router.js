@@ -1,22 +1,38 @@
 // bootstrap/router.js
-import express from 'express';
-import container from './container.js';
+import express from "express";
+import fs from "fs";
+import path from "path";
+import container from "./container.js";
+import ProviderException from "../app/Exceptions/ProviderException.js";
 
-export function registerRoutes(app) {
-  const controllers = Array.from(container.controllers.values());
-  
-  for (const controller of controllers) {
-    const prefix = Reflect.getMetadata('prefix', controller.constructor) || '';
-    const routes = Reflect.getMetadata('routes', controller.constructor) || [];
-    
-    for (const route of routes) {
-      const handler = container.createHandler(controller, route.handler);
-      const fullPath = `${prefix}${route.path}`;
-      
-      app[route.method](fullPath, handler);
-      console.log(`✅ Registered ${route.method.toUpperCase()} ${fullPath}`);
+export default async function registerRoutes(app) {
+  const router = express.Router();
+  const controllersDir = path.resolve("./app/Http/Controllers");
+
+  if (!fs.existsSync(controllersDir)) {
+    console.log("⚠️  No controllers directory found");
+    return;
+  }
+
+  const files = fs
+    .readdirSync(controllersDir)
+    .filter((f) => f.endsWith(".js") && f !== "Controller.js");
+
+  for (const file of files) {
+    try {
+      const controllerModule = await import(path.join(controllersDir, file));
+      const ControllerClass = controllerModule.default || controllerModule;
+      ControllerClass.registerRoutes(router, container);
+    } catch (error) {
+      throw new ProviderException(
+        `❌ Failed to load controller ${file}: ${error.message}`
+      );
     }
   }
-}
 
-export default registerRoutes;
+  app.use("/api", router);
+  app.get("*", async (req, res) => {
+    res.render("app");
+  });
+  console.log("✅ All routes registered");
+}
