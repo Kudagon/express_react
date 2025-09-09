@@ -13,12 +13,13 @@ import { RateLimiterMemory } from "rate-limiter-flexible";
 
 // Providers & Routes
 import registerProviders from "./providers.js";
-import webRoutes from "../routes/web.js";
-import apiRoutes from "../routes/api.js";
 
 // Exception Handlers
 import NotFoundException from "../app/Exceptions/NotFoundException.js";
 import errorHandler from "../app/Exceptions/Handler.js";
+// After providers registration
+import registerRoutes from './router.js';
+
 
 const app = express();
 
@@ -119,8 +120,7 @@ app.set("views", "./resources/views");
 // ------------------------------
 // 4. Routes
 // ------------------------------
-app.use("/api", apiRoutes);
-app.use("/", webRoutes);
+registerRoutes(app);
 
 // ------------------------------
 // 5. Exception Handling

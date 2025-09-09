@@ -1,4 +1,3 @@
-node_modules
 **/build
 build/
 .env
@@ -11,3 +10,12 @@ tests/
 
 # Vitest
 /.vitest/
+
+node_modules/
+public/build/
+coverage/
+dist/
+*.min.js
+.env
+.env.local
+.env.production

@@ -15,6 +15,12 @@ export default defineConfig({
   plugins: [
     react({
       include: "**/*.{jsx,tsx,js,ts}", // make sure your main.jsx is included
+      babel: {
+        plugins: [
+          ["@babel/plugin-proposal-decorators", { legacy: true }],
+          ["@babel/plugin-proposal-class-properties", { loose: true }],
+        ],
+      },
     }),
     tailwindcss({
       source: [

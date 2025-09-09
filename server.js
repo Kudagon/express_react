@@ -2,6 +2,7 @@
 import 'dotenv/config.js';
 import winston from 'winston';
 import app from './bootstrap/app.js';
+import 'reflect-metadata';
 
 // Load env vars
 const PORT = process.env.PORT || 3000;
