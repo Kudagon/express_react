@@ -15,17 +15,10 @@ export default defineConfig({
   plugins: [
     react({
       include: "**/*.{jsx,tsx,js,ts}", // make sure your main.jsx is included
-      babel: {
-        plugins: [
-          ["@babel/plugin-proposal-decorators", { legacy: true }],
-          ["@babel/plugin-proposal-class-properties", { loose: true }],
-        ],
-      },
     }),
     tailwindcss({
       source: [
-        "./resources/js/**/*.{js,jsx,ts,tsx}",
-        "./resources/views/**/*.ejs",
+        "./resources/**/*.{js,jsx,ts,tsx}",
         "./public/index.html",
       ],
     }),
@@ -40,19 +33,19 @@ export default defineConfig({
       exclude: ["node_modules/", "**/__tests__/**", "**/*.config.js"],
     },
   },
-  root: "./resources/js",
+  root: "./resources",
   base: "/",
   build: {
     outDir: path.resolve(__dirname, "public/build"),
     emptyOutDir: true,
     manifest: true,
     rollupOptions: {
-      input: path.resolve(__dirname, "resources/js/main.jsx"),
+      input: path.resolve(__dirname, "resources/main.jsx"),
     },
   },
   resolve: {
     alias: {
-      "@": path.resolve(__dirname, "resources/js"),
+      "@": path.resolve(__dirname, "resources"),
     },
   },
   server: {

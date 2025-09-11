@@ -114,7 +114,7 @@ const container = await registerProviders(app);
 // ------------------------------
 app.set("view engine", "ejs");
 app.use(express.static(path.resolve("./public")));
-app.set("views", "./resources/views");
+app.set("views", "./views");
 
 // ------------------------------
 // 4. Routes
