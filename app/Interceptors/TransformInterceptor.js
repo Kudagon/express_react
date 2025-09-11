@@ -4,6 +4,8 @@ import { Interceptor } from './Interceptor.js';
 export class TransformInterceptor extends Interceptor {
   async intercept(req, res, next) {
     const result = await next();
+    // console.log('hi');
+    // process.exit(1);
     
     // Apply transformation
     return this.transform(result, req, res);

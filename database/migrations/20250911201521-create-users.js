@@ -9,18 +9,24 @@ export default {
         autoIncrement: true,
         allowNull: false
       },
-      
-      // Add your columns here
-      name: {
-        type: DataTypes.STRING,
-        allowNull: false
-      },
-      email: {
-        type: DataTypes.STRING,
+      username: {
+        type: DataTypes.STRING(50),
         allowNull: false,
         unique: true
       },
-      
+      fullname: {
+        type: DataTypes.STRING(100),
+        allowNull: false
+      },
+      email: {
+        type: DataTypes.STRING(255),
+        allowNull: false,
+        unique: true
+      },
+      password: {
+        type: DataTypes.STRING(255),
+        allowNull: false
+      },
       created_at: {
         type: DataTypes.DATE,
         allowNull: false,
@@ -34,6 +40,11 @@ export default {
     });
 
     // Add indexes
+    await queryInterface.addIndex('users', ['username'], {
+      name: 'users_username_unique',
+      unique: true
+    });
+    
     await queryInterface.addIndex('users', ['email'], {
       name: 'users_email_unique',
       unique: true
@@ -42,12 +53,9 @@ export default {
     await queryInterface.addIndex('users', ['created_at'], {
       name: 'users_created_at_index'
     });
-    
-    console.log('✅ users table created');
   },
 
   async down(queryInterface, Sequelize) {
     await queryInterface.dropTable('users');
-    console.log('✅ users table dropped');
   }
 };

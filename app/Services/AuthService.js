@@ -1,55 +1,59 @@
 // app/Services/AuthService.js
-import bcrypt from "bcryptjs";
-import jwt from "jsonwebtoken";
-
 export class AuthService {
   constructor(userModel) {
     this.userModel = userModel;
-    this.jwtSecret = process.env.JWT_SECRET || "fallback-secret";
   }
 
   async register(userData) {
+    const { username, fullname, email, password } = userData;
+
     // Check if user already exists
     const existingUser = await this.userModel.findOne({
-      where: { email: userData.email },
+      where: {
+        [Op.or]: [
+          { email: email.toLowerCase() },
+          { username: username.toLowerCase() }
+        ]
+      }
     });
 
     if (existingUser) {
-      throw new Error("User already exists");
+      if (existingUser.email === email.toLowerCase()) {
+        throw new Error('Email address already registered');
+      }
+      if (existingUser.username === username.toLowerCase()) {
+        throw new Error('Username already taken');
+      }
     }
 
-    const hashedPassword = await bcrypt.hash(userData.password, 12);
-
+    // Create new user
     const user = await this.userModel.create({
-      ...userData,
-      password: hashedPassword,
+      username: username.toLowerCase(),
+      fullname: fullname.trim(),
+      email: email.toLowerCase(),
+      password: password
     });
 
-    return this.generateToken(user);
+    return {
+      user: user.toJSON(),
+      message: 'Registration successful'
+    };
   }
 
   async login(email, password) {
-    const user = await this.userModel.findOne({ where: { email } });
-
-    if (!user) {
-      throw new Error("Invalid credentials");
-    }
-
-    const isValidPassword = await bcrypt.compare(password, user.password);
-
-    if (!isValidPassword) {
-      throw new Error("Invalid credentials");
-    }
-
-    return this.generateToken(user);
-  }
-
-  generateToken(user) {
-    return jwt.sign({ userId: user.id, email: user.email }, this.jwtSecret, {
-      expiresIn: "24h",
+    const user = await this.userModel.scope('withSensitive').findOne({
+      where: { email: email.toLowerCase() }
     });
+
+    if (!user || !(await user.verifyPassword(password))) {
+      throw new Error('Invalid credentials');
+    }
+
+    return {
+      user: user.toJSON(),
+      message: 'Login successful'
+    };
   }
 }
 
-Reflect.defineMetadata('custom:paramtypes', ['UserModel'], AuthService);
 export default AuthService;

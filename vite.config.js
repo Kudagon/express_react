@@ -17,10 +17,7 @@ export default defineConfig({
       include: "**/*.{jsx,tsx,js,ts}", // make sure your main.jsx is included
     }),
     tailwindcss({
-      source: [
-        "./resources/**/*.{js,jsx,ts,tsx}",
-        "./public/index.html",
-      ],
+      source: ["./resources/**/*.{js,jsx,ts,tsx}", "./public/index.html"],
     }),
   ],
   test: {
@@ -54,7 +51,10 @@ export default defineConfig({
     strictPort: true,
     open: false,
     proxy: {
-      "/api": `${APP_URL}`,
+      "/api": {
+        target: `${APP_URL}`,
+        changeOrigin: true,
+      },
     },
   },
 });
