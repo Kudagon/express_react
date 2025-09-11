@@ -1,0 +1,21 @@
+{
+  "timestamp": "2025-09-11T17:13:42.860Z",
+  "providers": [
+    {
+      "path": "/Users/victordavid/Documents/express_react_template/app/Providers/AuthServiceProvider.js",
+      "name": "AuthServiceProvider"
+    },
+    {
+      "path": "/Users/victordavid/Documents/express_react_template/app/Providers/DatabaseProvider.js",
+      "name": "DatabaseProvider"
+    },
+    {
+      "path": "/Users/victordavid/Documents/express_react_template/app/Providers/ModelProvider.js",
+      "name": "ModelProvider"
+    },
+    {
+      "path": "/Users/victordavid/Documents/express_react_template/app/Providers/Provider.js",
+      "name": "Provider"
+    }
+  ]
+}

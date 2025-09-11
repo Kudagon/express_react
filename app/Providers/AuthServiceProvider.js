@@ -11,7 +11,7 @@ export class AuthServiceProvider extends Provider {
   }
 
   async boot(app, container) {
-    console.log("✅ Auth service provider booted");
+    // console.log("✅ Auth service provider booted");
   }
 }
 

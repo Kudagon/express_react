@@ -1,49 +1,107 @@
 // app/Providers/ModelProvider.js
-import { Provider } from './Provider.js';
-import fs from 'fs';
-import path from 'path';
+import { Provider } from "./Provider.js";
+import fs from "fs";
+import path from "path";
+import ProviderException from "../Exceptions/ProviderException.js";
 
 export class ModelProvider extends Provider {
   async register(app, container) {
-    const modelsDir = path.resolve('./app/Models');
-    const models = {};
-    
-    if (fs.existsSync(modelsDir)) {
-      const files = fs.readdirSync(modelsDir).filter(f => f.endsWith('.js') && f !== 'Model.js');
-      
-      for (const file of files) {
-        try {
-          const modelModule = await import(path.join(modelsDir, file));
-          const ModelClass = modelModule.default || modelModule;
-          const modelName = file.replace('.js', '');
-          
-          // Store model class for later initialization
-          models[modelName] = ModelClass;
-          container.bind(`Model.${modelName}`, ModelClass);
-          
-        } catch (error) {
-          console.error(`❌ Failed to load model ${file}:`, error);
-        }
+    const modelsDir = path.resolve("./app/Models");
+
+    if (!fs.existsSync(modelsDir)) {
+      console.log('ℹ️  No models directory found');
+      return;
+    }
+
+    const files = this.getModelFiles(modelsDir);
+    const modelClasses = [];
+
+    for (const file of files) {
+      try {
+        const modelPath = path.join(modelsDir, file);
+        const ModelClass = await this.loadModel(modelPath);
+        const modelName = this.getModelName(file);
+
+        container.bind(`Model.${modelName}`, ModelClass);
+        modelClasses.push(ModelClass);
+        
+        // console.log(`✅ Loaded model: ${modelName}`);
+      } catch (error) {
+        console.error(`❌ Failed to load model ${file}:`, error.message);
+        // Don't throw to allow other models to load
       }
     }
-    
-    // Store models for boot phase
-    container.instance('_models', models);
-    console.log('✅ Model provider registered');
+
+    container.instance("ModelClasses", modelClasses);
+    // console.log(`✅ Registered ${modelClasses.length} models`);
   }
 
   async boot(app, container) {
-    const db = container.resolve('Database');
-    const models = container.resolve('_models');
+    try {
+      const db = container.resolve("Database");
+      const modelClasses = container.resolve("ModelClasses") || [];
+
+      // Initialize all models
+      this.initializeModels(modelClasses, db);
+
+      // console.log(`✅ ${modelClasses.length} models initialized`);
+    } catch (error) {
+      console.error('❌ Model boot failed:', error.message);
+      // Don't throw to allow app to continue
+    }
+  }
+
+  getModelFiles(modelsDir) {
+    return fs
+      .readdirSync(modelsDir)
+      .filter(
+        (f) =>
+          f.endsWith(".js") &&
+          f !== "Model.js" &&
+          f !== "index.js" &&
+          !f.startsWith(".")
+      );
+  }
+
+  async loadModel(filePath) {
+    const modelModule = await import(filePath);
+    return modelModule.default || modelModule;
+  }
+
+  initializeModels(modelClasses, db) {
+    let initializedCount = 0;
     
-    // Initialize all models with sequelize instance
-    Object.values(models).forEach(ModelClass => {
-      if (typeof ModelClass.initModel === 'function') {
-        ModelClass.initModel(db);
+    modelClasses.forEach((ModelClass) => {
+      try {
+        // Try different initialization patterns
+        if (typeof ModelClass.init === "function") {
+          ModelClass.init(db); // Pass sequelize instance, not db object
+          initializedCount++;
+        } else if (typeof ModelClass.initialize === "function") {
+          ModelClass.initialize(db);
+          initializedCount++;
+        } else if (typeof ModelClass.initModel === "function") {
+          ModelClass.initModel(db); // Pass sequelize instance
+          initializedCount++;
+        } else {
+          console.warn(`⚠️  Model ${ModelClass.name} has no initialization method`);
+        }
+      } catch (error) {
+        console.error(`❌ Failed to initialize ${ModelClass.name}:`, error.message);
       }
     });
     
-    console.log('✅ All models initialized');
+    return initializedCount;
+  }
+
+  getModelName(filename) {
+    const name = path
+      .basename(filename, ".js")
+      .split(/[-\s_]+/)
+      .map((part) => part.charAt(0).toUpperCase() + part.slice(1).toLowerCase())
+      .join("");
+
+    return name || filename.replace('.js', '');
   }
 }
 

@@ -13,9 +13,9 @@ export default class ProviderException extends Error {
    * @param {import('express').NextFunction} next 
    */
   handle(req, res, next) {
-    return res.status(this.status).render('errors/500', {
+    return res.status(this.status).json( {
       title: 'Internal Server Error',
-      message: this.message,
+      error: this.message,
       stack: this.stack, // optionally include in dev
       error: this,       // pass the entire exception if needed
     });

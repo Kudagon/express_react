@@ -2,17 +2,19 @@
 import express from "express";
 import fs from "fs";
 import path from "path";
-import container from "./container.js";
 import ProviderException from "../app/Exceptions/ProviderException.js";
+import NotFoundException from "../app/Exceptions/NotFoundException.js";
 
-export default async function registerRoutes(app) {
+export default async function registerRoutes(app,container) {
   const router = express.Router();
-  const controllersDir = path.resolve("./app/Http/Controllers");
+  const controllersDir = path.resolve("./app/Controllers");
 
   if (!fs.existsSync(controllersDir)) {
-    console.log("⚠️  No controllers directory found");
-    return;
+    throw new ProviderException("No controllers directory found.");
   }
+
+  // Apply global interceptors to all routes
+  applyGlobalInterceptors(router, container);
 
   const files = fs
     .readdirSync(controllersDir)
@@ -31,8 +33,34 @@ export default async function registerRoutes(app) {
   }
 
   app.use("/api", router);
+  app.all("/api/*", (req, res, next) => {
+    next(new NotFoundException("The requested endpoint was not found"));
+  });
   app.get("*", async (req, res) => {
     res.render("app");
   });
-  console.log("✅ All routes registered");
+}
+
+// Apply global interceptors to all routes
+function applyGlobalInterceptors(router, container) {
+  const globalInterceptors = ["LoggingInterceptor"]; // Add global interceptors here
+
+  router.use(async (req, res, next) => {
+    try {
+      const interceptors = globalInterceptors.map((name) =>
+        container.resolve(`Interceptor.${name}`)
+      );
+
+      const chain = interceptors.reduceRight(
+        (nextInterceptor, interceptor) => async () => {
+          await interceptor.intercept(req, res, nextInterceptor);
+        },
+        next
+      );
+
+      await chain();
+    } catch (error) {
+      next(error);
+    }
+  });
 }

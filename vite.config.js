@@ -5,7 +5,7 @@ import tailwindcss from "@tailwindcss/vite";
 import path from "path";
 import dotenv from "dotenv";
 
-dotenv.config(); // Load .env variables
+dotenv.config({ quiet: true }); // Load .env variables
 
 const VITE_HOST = process.env.VITE_DEV_SERVER_HOST || "localhost";
 const VITE_PORT = parseInt(process.env.VITE_DEV_SERVER_PORT, 10) || 5173;
@@ -61,7 +61,7 @@ export default defineConfig({
     strictPort: true,
     open: false,
     proxy: {
-      "/api": `${APP_URL}/api`,
+      "/api": `${APP_URL}`,
     },
   },
 });

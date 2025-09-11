@@ -1,9 +1,10 @@
 // server.js
-import 'dotenv/config.js';
+import { config } from "dotenv";
 import winston from 'winston';
 import app from './bootstrap/app.js';
 import 'reflect-metadata';
 
+config({ quiet: true });
 // Load env vars
 const PORT = process.env.PORT || 3000;
 const HOST = process.env.HOST || '0.0.0.0';

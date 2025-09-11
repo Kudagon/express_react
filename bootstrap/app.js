@@ -15,11 +15,9 @@ import { RateLimiterMemory } from "rate-limiter-flexible";
 import registerProviders from "./providers.js";
 
 // Exception Handlers
-import NotFoundException from "../app/Exceptions/NotFoundException.js";
 import errorHandler from "../app/Exceptions/Handler.js";
 // After providers registration
-import registerRoutes from './router.js';
-
+import registerRoutes from "./router.js";
 
 const app = express();
 
@@ -63,11 +61,12 @@ const cspDirectives = {
 
 // Allow Vite dev server scripts and styles in development
 if (process.env.NODE_ENV !== "production") {
+  const DEV_SCHEME = process.env.VITE_DEV_SCHEME || "http";
   const DEV_HOST = process.env.VITE_DEV_SERVER_HOST || "localhost";
   const DEV_PORT = process.env.VITE_DEV_SERVER_PORT || 5173;
-  const DEV_URL = `http://${DEV_HOST}:${DEV_PORT}`;
+  const DEV_URL = `${DEV_SCHEME}://${DEV_HOST}:${DEV_PORT}`;
   const DEV_WS = `ws://${DEV_HOST}:${DEV_PORT}`;
-  
+
   cspDirectives.scriptSrc.push(DEV_URL);
   cspDirectives.styleSrc.push(DEV_URL);
   cspDirectives.workerSrc = ["'self'", "blob:"];
@@ -101,14 +100,14 @@ app.use(async (req, res, next) => {
     await rateLimiter.consume(req.ip);
     next();
   } catch {
-    res.status(429).json({ message: "Too Many Requests" });
+    res.status(429).json({ error: "Too Many Requests" });
   }
 });
 
 // ------------------------------
 // 2. Service Providers
 // ------------------------------
-registerProviders(app);
+const container = await registerProviders(app);
 
 // ------------------------------
 // 3. View Engine (EJS)
@@ -120,16 +119,7 @@ app.set("views", "./resources/views");
 // ------------------------------
 // 4. Routes
 // ------------------------------
-await registerRoutes(app);
-
-
-// ------------------------------
-// 5. Exception Handling
-// ------------------------------
-// Handle 404 (route not found)
-app.use((req, res, next) => {
-  throw new NotFoundException(`Route ${req.originalUrl} not found`);
-});
+await registerRoutes(app, container);
 
 // Centralized error handler
 app.use(errorHandler);
