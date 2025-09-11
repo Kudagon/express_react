@@ -2,7 +2,6 @@
 import { Provider } from "./Provider.js";
 import fs from "fs";
 import path from "path";
-import ProviderException from "../Exceptions/ProviderException.js";
 
 export class ModelProvider extends Provider {
   async register(app, container) {

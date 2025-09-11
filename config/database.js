@@ -12,6 +12,8 @@ export default {
     dialect: process.env.DB_DIALECT || "mysql",
     logging: console.log,
     timezone: "+00:00",
+    migrationStorageTableName: "sequelize_migrations",
+    seederStorageTableName: "sequelize_seeds",
   },
   test: {
     username: process.env.DB_USER || "root",
@@ -22,6 +24,8 @@ export default {
     dialect: process.env.DB_DIALECT || "mysql",
     logging: false,
     timezone: "+00:00",
+    migrationStorageTableName: "sequelize_migrations",
+    seederStorageTableName: "sequelize_seeds",
   },
   production: {
     username: process.env.DB_USER,
@@ -32,6 +36,8 @@ export default {
     dialect: process.env.DB_DIALECT || "mysql",
     logging: false,
     timezone: "+00:00",
+    migrationStorageTableName: "sequelize_migrations",
+    seederStorageTableName: "sequelize_seeds",
     // dialectOptions: {
     //   ssl: {
     //     require: true,
