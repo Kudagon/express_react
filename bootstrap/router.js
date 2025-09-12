@@ -5,7 +5,7 @@ import path from "path";
 import ProviderException from "../app/Exceptions/ProviderException.js";
 import NotFoundException from "../app/Exceptions/NotFoundException.js";
 
-export default async function registerRoutes(app,container) {
+export default async function registerRoutes(app, container) {
   const router = express.Router();
   const controllersDir = path.resolve("./app/Controllers");
 
@@ -24,7 +24,13 @@ export default async function registerRoutes(app,container) {
     try {
       const controllerModule = await import(path.join(controllersDir, file));
       const ControllerClass = controllerModule.default || controllerModule;
-      ControllerClass.registerRoutes(router, container);
+      
+      // Get the pre-resolved controller instance from container
+      const controllerName = getClassName(file);
+      const controllerInstance = container.resolve(`Controller.${controllerName}`);
+      
+      // Register routes using the pre-resolved instance
+      ControllerClass.registerRoutesWithInstance(router, container, controllerInstance);
     } catch (error) {
       throw new ProviderException(
         `❌ Failed to load controller ${file}: ${error.message}`
@@ -41,9 +47,22 @@ export default async function registerRoutes(app,container) {
   });
 }
 
+
+// Add this method to Controller class
+
+
+// Helper function to get class name from filename
+function getClassName(filename) {
+  return path
+    .basename(filename, ".js")
+    .split(/[-\s_]+/)
+    // .map((p) => p.charAt(0).toUpperCase() + p.slice(1).toLowerCase())
+    .join("");
+}
+
 // Apply global interceptors to all routes
 function applyGlobalInterceptors(router, container) {
-  const globalInterceptors = ["LoggingInterceptor"]; // Add global interceptors here
+  const globalInterceptors = ["LoggingInterceptor"];
 
   router.use(async (req, res, next) => {
     try {

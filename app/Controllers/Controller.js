@@ -30,7 +30,7 @@ export class Controller {
       this._routes.set(method, {});
       this._interceptors.set(method, {});
     }
-    
+
     this._routes.get(method)[path] = handlerName;
     this._interceptors.get(method)[path] = interceptors;
     return this; // Maintain chainability
@@ -44,22 +44,24 @@ export class Controller {
   static registerRoutes(router, container) {
     this.configureRoutes();
     const controllerInstance = container.resolve(this);
-    
+
     for (const [method, routes] of this._routes.entries()) {
       for (const [path, handlerName] of Object.entries(routes)) {
         const fullPath = `${this._prefix}${path}`;
         const interceptorNames = this._interceptors.get(method)[path] || [];
-        
+
         const handler = this.createHandler(
-          controllerInstance, 
-          handlerName, 
-          interceptorNames, 
+          controllerInstance,
+          handlerName,
+          interceptorNames,
           container
         );
 
         router[method](fullPath, handler);
-        
-        console.log(`✅ ${method.toUpperCase()} ${fullPath} with ${interceptorNames.length} interceptors`);
+
+        console.log(
+          `✅ ${method.toUpperCase()} ${fullPath} with ${interceptorNames.length} interceptors`
+        );
       }
     }
   }
@@ -68,9 +70,10 @@ export class Controller {
     return async (req, res, next) => {
       try {
         // Resolve interceptors from container
-        const interceptors = interceptorNames.map(name => 
-          container.resolve(`Interceptor.${name}`)
-        );
+        const interceptors = interceptorNames.map((name) => {
+          console.log(`🔍 Resolving interceptor: ${name}`);
+          return container.resolve(`Interceptor.${name}`);
+        });
 
         // Create the execution chain
         const executionChain = this.buildExecutionChain(
@@ -82,17 +85,17 @@ export class Controller {
         );
 
         // Execute the chain
+        console.log(`⚡ Executing chain for ${handlerName}`);
         const result = await executionChain();
-        
-        // Send response (unless already sent by interceptors)
-        if (!res.headersSent) {
-          if (result !== undefined && result !== null) {
-            res.json(result);
-          } else {
-            res.status(204).end(); // No content
-          }
-        }
+
+        console.log(`✅ Chain completed for ${handlerName}`);
       } catch (error) {
+        console.log("❌ Error caught in createHandler:", {
+          message: error.message,
+          constructor: error.constructor.name,
+          isOperational: error.isOperational,
+          statusCode: error.statusCode,
+        });
         next(error);
       }
     };
@@ -113,20 +116,79 @@ export class Controller {
     );
   }
 
+  static registerRoutesWithInstance(router, container, controllerInstance) {
+    this.configureRoutes();
+
+    for (const [method, routes] of this._routes.entries()) {
+      for (const [path, handlerName] of Object.entries(routes)) {
+        const fullPath = `${this._prefix}${path}`;
+        const interceptorNames = this._interceptors.get(method)[path] || [];
+
+        const handler = this.createHandlerWithInstance(
+          controllerInstance,
+          handlerName,
+          interceptorNames,
+          container
+        );
+
+        router[method](fullPath, handler);
+
+        console.log(
+          `✅ ${method.toUpperCase()} ${fullPath} with ${interceptorNames.length} interceptors`
+        );
+      }
+    }
+  }
+
+  static createHandlerWithInstance(
+    controllerInstance,
+    handlerName,
+    interceptorNames,
+    container
+  ) {
+    return async (req, res, next) => {
+      try {
+        // Resolve interceptors from container
+        const interceptors = interceptorNames.map((name) => {
+          return container.resolve(`Interceptor.${name}`);
+        });
+
+        // Create the execution chain
+        const executionChain = this.buildExecutionChain(
+          interceptors,
+          controllerInstance,
+          handlerName,
+          req,
+          res
+        );
+
+        // Execute the chain
+        const result = await executionChain();
+
+        // Handle the response
+        if (result && typeof res.json === "function") {
+          return res.json(result);
+        }
+      } catch (error) {
+        next(error);
+      }
+    };
+  }
+
   // Response helpers (now return data instead of sending)
   success(data, statusCode = 200) {
-    return { 
-      success: true, 
-      data, 
-      statusCode 
+    return {
+      success: true,
+      data,
+      statusCode,
     };
   }
 
   error(message, statusCode = 400) {
-    throw { 
-      message, 
-      statusCode, 
-      isOperational: true 
+    throw {
+      message,
+      statusCode,
+      isOperational: true,
     };
   }
 }

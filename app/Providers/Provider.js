@@ -1,5 +1,7 @@
 // app/Providers/Provider.js
 export class Provider {
+  // Default priority (higher number = higher priority)
+  static priority = 0;
   /**
    * Register any application services.
    * @param {express.Application} app

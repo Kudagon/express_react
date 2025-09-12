@@ -5,11 +5,12 @@ import path from "path";
 import ProviderException from "../Exceptions/ProviderException.js";
 
 export class InterceptorProvider extends Provider {
+  static priority = 7;
   async register(app, container) {
     const interceptorsDir = path.resolve("./app/Interceptors");
 
     if (!fs.existsSync(interceptorsDir)) {
-    //   console.log("ℹ️  No interceptors directory found");
+      //   console.log("ℹ️  No interceptors directory found");
       return;
     }
 
@@ -23,12 +24,24 @@ export class InterceptorProvider extends Provider {
         const interceptorModule = await import(interceptorPath);
         const InterceptorClass = interceptorModule.default || interceptorModule;
 
-        // Register interceptor with container
         const interceptorName = this.getInterceptorName(file);
-        container.singleton(`Interceptor.${interceptorName}`, InterceptorClass);
+        const interceptorInstance = container.instantiate(InterceptorClass);
 
+        // Validate the interceptor
+        if (typeof interceptorInstance.intercept !== "function") {
+          throw new Error(
+            `Interceptor ${interceptorName} must have an intercept method`
+          );
+        }
+
+        container.singleton(
+          `Interceptor.${interceptorName}`,
+          interceptorInstance
+        );
       } catch (error) {
-        throw new ProviderException(`❌ Failed to load interceptor ${file}: ${error.message}`);
+        throw new ProviderException(
+          `❌ Failed to load interceptor ${file}: ${error.message}`
+        );
       }
     }
   }

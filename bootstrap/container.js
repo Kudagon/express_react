@@ -45,7 +45,7 @@ class Container {
 
   tagged(tagName) {
     const tagged = this.tags.get(tagName) || [];
-    return tagged.map(binding => this.resolve(binding));
+    return tagged.map((binding) => this.resolve(binding));
   }
 
   // Aliasing
@@ -86,7 +86,9 @@ class Container {
         if (typeof abstract === "function") {
           return this.instantiate(abstract);
         }
-        throw new Error(`No binding found for ${this.getAbstractName(abstract)}`);
+        throw new Error(
+          `No binding found for ${this.getAbstractName(abstract)}`
+        );
       }
 
       const { concrete, isSingleton } = binding;
@@ -97,7 +99,14 @@ class Container {
         const contextualFactory = this.contextualBindings.get(abstract);
         instance = contextualFactory(this);
       } else if (typeof concrete === "function") {
-        instance = this.instantiate(concrete);
+        // Handle factory functions
+        if (concrete.length > 0) {
+          // Function expects parameters (factory function)
+          instance = concrete(this); // Pass container to factory
+        } else {
+          // Regular class constructor
+          instance = this.instantiate(concrete);
+        }
       } else {
         instance = concrete;
       }
@@ -123,7 +132,7 @@ class Container {
       // Method 1: Custom parameter names
       const customParamTypes =
         Reflect.getMetadata("custom:paramtypes", Class) || [];
-      
+
       if (customParamTypes.length > 0) {
         const dependencies = customParamTypes.map((token) =>
           this.resolve(token)
@@ -148,24 +157,45 @@ class Container {
           );
         }
       });
-
+      
       return new Class(...dependencies);
     } catch (error) {
       console.error(`Failed to instantiate ${Class.name}:`);
       if (Reflect.getMetadata("design:paramtypes", Class)) {
         const paramTypes = Reflect.getMetadata("design:paramtypes", Class);
-        console.error('Dependencies:', paramTypes.map(t => t?.name || 'unknown'));
+        console.error(
+          "Dependencies:",
+          paramTypes.map((t) => t?.name || "unknown")
+        );
       }
       throw new Error(`Failed to instantiate ${Class.name}: ${error.message}`);
     }
   }
 
+  resolveWithCustomDependencies(Class, customDependencies = []) {
+    if (customDependencies.length > 0) {
+      const dependencies = customDependencies.map((dep) => {
+        if (dep.startsWith("Model.")) {
+          // return the class itself, not a new instance
+          return this.bindings.get(dep).concrete;
+        }
+        return this.resolve(dep);
+      });
+
+      return new Class(...dependencies);
+    }
+
+    return this.instantiate(Class);
+  }
+
   isPrimitiveType(type) {
-    return type === undefined || 
-           [Object, String, Number, Boolean, Array, Function].includes(type) ||
-           type?.name?.toLowerCase() === 'string' ||
-           type?.name?.toLowerCase() === 'number' ||
-           type?.name?.toLowerCase() === 'boolean';
+    return (
+      type === undefined ||
+      [Object, String, Number, Boolean, Array, Function].includes(type) ||
+      type?.name?.toLowerCase() === "string" ||
+      type?.name?.toLowerCase() === "number" ||
+      type?.name?.toLowerCase() === "boolean"
+    );
   }
 
   // Utility methods
@@ -199,7 +229,7 @@ class Container {
           instance.close();
         }
       } catch (error) {
-        console.error('Error disposing instance:', error);
+        console.error("Error disposing instance:", error);
       }
     }
     this.flush();
@@ -213,7 +243,10 @@ class Container {
           try {
             this.resolve(abstract); // Pre-instantiate singletons
           } catch (error) {
-            console.warn(`Failed to pre-compile ${this.getAbstractName(abstract)}:`, error.message);
+            console.warn(
+              `Failed to pre-compile ${this.getAbstractName(abstract)}:`,
+              error.message
+            );
           }
         }
       }
@@ -244,7 +277,7 @@ class Container {
       tags: this.tags.size,
       aliases: this.aliases.size,
       memoryUsage: process.memoryUsage(),
-      status: 'healthy'
+      status: "healthy",
     };
   }
 }
@@ -254,8 +287,8 @@ export function createContainer() {
   const container = new Container();
 
   // Auto-bind the container itself
-  container.instance('Container', container);
-  container.instance('container', container);
+  container.instance("Container", container);
+  container.instance("container", container);
 
   if (process.env.NODE_ENV === "production") {
     // Production-specific bindings and optimizations

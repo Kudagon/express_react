@@ -3,6 +3,7 @@ import { Provider } from './Provider.js';
 import sequelize from '../../bootstrap/database.js';
 
 export class DatabaseProvider extends Provider {
+  static priority = 10;
   async register(app, container) {
     // Bind database connection as singleton
     container.singleton('Database', sequelize);

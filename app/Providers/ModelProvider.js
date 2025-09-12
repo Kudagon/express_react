@@ -4,11 +4,12 @@ import fs from "fs";
 import path from "path";
 
 export class ModelProvider extends Provider {
+  static priority = 9;
   async register(app, container) {
     const modelsDir = path.resolve("./app/Models");
 
     if (!fs.existsSync(modelsDir)) {
-      console.log('ℹ️  No models directory found');
+      console.log("ℹ️  No models directory found");
       return;
     }
 
@@ -20,10 +21,10 @@ export class ModelProvider extends Provider {
         const modelPath = path.join(modelsDir, file);
         const ModelClass = await this.loadModel(modelPath);
         const modelName = this.getModelName(file);
-
+        // console.log(modelName)
         container.bind(`Model.${modelName}`, ModelClass);
         modelClasses.push(ModelClass);
-        
+
         // console.log(`✅ Loaded model: ${modelName}`);
       } catch (error) {
         console.error(`❌ Failed to load model ${file}:`, error.message);
@@ -45,7 +46,7 @@ export class ModelProvider extends Provider {
 
       // console.log(`✅ ${modelClasses.length} models initialized`);
     } catch (error) {
-      console.error('❌ Model boot failed:', error.message);
+      console.error("❌ Model boot failed:", error.message);
       // Don't throw to allow app to continue
     }
   }
@@ -69,7 +70,7 @@ export class ModelProvider extends Provider {
 
   initializeModels(modelClasses, db) {
     let initializedCount = 0;
-    
+
     modelClasses.forEach((ModelClass) => {
       try {
         // Try different initialization patterns
@@ -83,13 +84,18 @@ export class ModelProvider extends Provider {
           ModelClass.initModel(db); // Pass sequelize instance
           initializedCount++;
         } else {
-          console.warn(`⚠️  Model ${ModelClass.name} has no initialization method`);
+          console.warn(
+            `⚠️  Model ${ModelClass.name} has no initialization method`
+          );
         }
       } catch (error) {
-        console.error(`❌ Failed to initialize ${ModelClass.name}:`, error.message);
+        console.error(
+          `❌ Failed to initialize ${ModelClass.name}:`,
+          error.message
+        );
       }
     });
-    
+
     return initializedCount;
   }
 
@@ -97,10 +103,10 @@ export class ModelProvider extends Provider {
     const name = path
       .basename(filename, ".js")
       .split(/[-\s_]+/)
-      .map((part) => part.charAt(0).toUpperCase() + part.slice(1).toLowerCase())
+      // .map((part) => part.charAt(0).toUpperCase() + part.slice(1).toLowerCase())
       .join("");
 
-    return name || filename.replace('.js', '');
+    return name || filename.replace(".js", "");
   }
 }
 

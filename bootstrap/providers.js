@@ -18,6 +18,10 @@ export default async function registerProviders(app) {
   let providers = [];
   providers = await discoverProviders(providersDir, container);
 
+  // 2️⃣ Sort providers by priority (highest first)
+  providers.sort((a, b) => b.priority - a.priority);
+  
+
   // Run register methods
   for (const provider of providers) {
     if (typeof provider.instance.register === "function") {
@@ -62,8 +66,10 @@ async function discoverProviders(providersDir, container) {
       providers.push({
         instance: provider,
         path: providerPath,
+        priority: ProviderClass.priority || 0,
         name: ProviderClass.name,
       });
+
     } catch (err) {
       throw new ProviderException(
         `Failed to load provider "${file}": ${err.message}`

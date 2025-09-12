@@ -53,8 +53,7 @@ export class ${modelName} extends Model {
       underscored: true,
       createdAt: 'created_at',
       updatedAt: 'updated_at',
-      paranoid: true,
-      deletedAt: 'deleted_at'
+      paranoid: false,
     });
   }
 

@@ -9,8 +9,7 @@ export class Model extends SequelizeModel {
       underscored: true,
       createdAt: 'created_at',
       updatedAt: 'updated_at',
-      paranoid: true,
-      deletedAt: 'deleted_at',
+      paranoid: false,
       ...options
     };
 
@@ -191,29 +190,6 @@ export class Model extends SequelizeModel {
     }, options);
   }
 
-  // ============ SOFT DELETE METHODS ============
-  
-  static withTrashed() {
-    return this.unscoped();
-  }
-
-  static onlyTrashed() {
-    return this.unscoped().findAll({ where: { deleted_at: { [Op.ne]: null } } });
-  }
-
-  static async restoreTrashed(where = {}) {
-    return this.unscoped().update(
-      { deleted_at: null },
-      { where: { ...where, deleted_at: { [Op.ne]: null } } }
-    );
-  }
-
-  static forceDelete(where = {}) {
-    return this.destroy({
-      where,
-      force: true // Permanent delete
-    });
-  }
 
   // ============ INSTANCE METHODS ============
   
