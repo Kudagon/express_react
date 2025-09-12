@@ -47,9 +47,9 @@ export class AppServiceProvider extends Provider {
 
         container.singleton(`Service.${serviceName}`, instance);
 
-        console.log(
-          `✅ Registered service: Service.${serviceName} with ${modelDependencies.length} models`
-        );
+        // console.log(
+        //   `✅ Registered service: Service.${serviceName} with ${modelDependencies.length} models`
+        // );
       } catch (error) {
         console.error(`❌ Failed to load service ${file}:`, error.message);
       }
@@ -93,9 +93,9 @@ export class AppServiceProvider extends Provider {
         );
         container.singleton(`Controller.${controllerName}`, instance);
 
-        console.log(
-          `✅ Registered controller: Controller.${controllerName} with ${serviceDependencies.length} services`
-        );
+        // console.log(
+        //   `✅ Registered controller: Controller.${controllerName} with ${serviceDependencies.length} services`
+        // );
       } catch (error) {
         console.error(`❌ Failed to load controller ${file}:`, error.message);
       }

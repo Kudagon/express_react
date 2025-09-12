@@ -18,6 +18,7 @@ import registerProviders from "./providers.js";
 import errorHandler from "../app/Exceptions/Handler.js";
 // After providers registration
 import registerRoutes from "./router.js";
+import cookieParser from "cookie-parser";
 
 const app = express();
 
@@ -88,6 +89,7 @@ app.use(
 app.use(cors());
 app.use(morgan("dev"));
 app.use(express.json());
+app.use(cookieParser());
 app.use(express.urlencoded({ extended: true }));
 
 // Rate Limiting

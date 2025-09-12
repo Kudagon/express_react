@@ -1,28 +1,21 @@
-// resources/components/Auth/Login.jsx
-import React, { useState } from "react";
-import { Link } from "react-router-dom";
+// resources/pages/Auth/Login.jsx
+import React, { useState, useContext } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { fetchMe } from "../../utils/helpers.js";
+import { AuthContext } from "../../contexts/AuthContext.jsx"; // we'll create this
 
 export default function Login() {
-  const [formData, setFormData] = useState({
-    email: "",
-    password: "",
-  });
+  const [formData, setFormData] = useState({ email: "", password: "" });
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
+  const navigate = useNavigate();
+
+  const { setUser } = useContext(AuthContext);
 
   const handleChange = (e) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value,
-    });
-    // Clear error when user starts typing
-    if (errors[e.target.name]) {
-      setErrors({
-        ...errors,
-        [e.target.name]: "",
-      });
-    }
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+    if (errors[e.target.name]) setErrors({ ...errors, [e.target.name]: "" });
   };
 
   const handleSubmit = async (e) => {
@@ -34,10 +27,9 @@ export default function Login() {
     try {
       const response = await fetch("/api/auth/login", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(formData),
+        credentials: "include", // important for cookies
       });
 
       const data = await response.json();
@@ -46,8 +38,15 @@ export default function Login() {
         throw new Error(data.error || "Login failed");
       }
 
-      setMessage("Login successful!");
-      setFormData({ email: "", password: "" });
+      // Fetch the user immediately after login
+      const user = await fetchMe();
+
+      if (user) {
+        setUser(user); // update context state
+        navigate("/dashboard");
+      } else {
+        throw new Error("Failed to fetch user after login");
+      }
     } catch (error) {
       setErrors({ submit: error.message });
     } finally {

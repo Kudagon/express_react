@@ -79,11 +79,6 @@ export class UserModel extends Model {
         defaultScope: {
           attributes: { exclude: ["password"] },
         },
-        scopes: {
-          withSensitive: {
-            attributes: { include: ["password"] },
-          },
-        },
       }
     );
   }

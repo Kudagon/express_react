@@ -62,7 +62,7 @@ function getClassName(filename) {
 
 // Apply global interceptors to all routes
 function applyGlobalInterceptors(router, container) {
-  const globalInterceptors = ["LoggingInterceptor"];
+  const globalInterceptors = [];
 
   router.use(async (req, res, next) => {
     try {

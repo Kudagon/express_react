@@ -1,6 +1,7 @@
 // app/Services/AuthService.js
 
 import { Op } from "sequelize";
+import jwt from "jsonwebtoken";
 export class AuthService {
   static models = ["Model.UserModel"];
   constructor(UserModel) {
@@ -44,21 +45,43 @@ export class AuthService {
   }
 
   async login(email, password) {
-    console.log("Querying login with:", {
+    const user = await this.userModel.findOne({
       where: { email: email.toLowerCase() },
-    });
-    const user = await this.userModel.scope("withSensitive").findOne({
-      where: { email: email.toLowerCase() },
+      attributes: {
+        include: ["password"], // This is the correct way
+      },
     });
 
     if (!user || !(await user.verifyPassword(password))) {
       throw new Error("Invalid credentials");
     }
 
+    // Generate JWT
+    const token = jwt.sign(
+      { id: user.id, email: user.email },
+      process.env.JWT_SECRET,
+      { expiresIn: "1h" } // token validity
+    );
+
     return {
       user: user.toJSON(),
+      token,
       message: "Login successful",
     };
+  }
+
+  async me(token) {
+    try {
+      // verify JWT
+      const decoded = jwt.verify(token, process.env.JWT_SECRET);
+      // fetch user from DB
+      const user = await this.userModel.findByPk(decoded.id, {
+        attributes: { exclude: ["password"] },
+      });
+      return user;
+    } catch (error) {
+      throw new Error(error);
+    }
   }
 }
 

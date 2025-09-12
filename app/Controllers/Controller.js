@@ -59,9 +59,9 @@ export class Controller {
 
         router[method](fullPath, handler);
 
-        console.log(
-          `✅ ${method.toUpperCase()} ${fullPath} with ${interceptorNames.length} interceptors`
-        );
+        // console.log(
+        //   `✅ ${method.toUpperCase()} ${fullPath} with ${interceptorNames.length} interceptors`
+        // );
       }
     }
   }
@@ -133,9 +133,9 @@ export class Controller {
 
         router[method](fullPath, handler);
 
-        console.log(
-          `✅ ${method.toUpperCase()} ${fullPath} with ${interceptorNames.length} interceptors`
-        );
+        // console.log(
+        //   `✅ ${method.toUpperCase()} ${fullPath} with ${interceptorNames.length} interceptors`
+        // );
       }
     }
   }
